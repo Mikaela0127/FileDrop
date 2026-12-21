@@ -33,3 +33,13 @@ pnpm-debug.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# agent instructions and session notes (local only, never published)
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+/STATE.md
+/docs/STATE.md
+.claude/
+.gemini/
