@@ -1,25 +1,63 @@
 # FileDrop
 
-Private file sharing with expiring links. Browsers upload straight to object
-storage, so the app server never handles file bytes.
+> If you find this project useful, please give it a ⭐ on GitHub.
 
-**Live:** <https://filedrop.mikaela79.com> — uploads are owner-only by design.
+Private file sharing with links that expire. Files go straight from the browser
+to object storage, so the app server never handles the file data.
+
+![File activity page: each file with its status, expiry time and download count](docs/images/file-activity.webp)
+
+**Live:** <https://filedrop.mikaela79.com>. Only the owner can upload, so the
+screenshots here show the signed-in pages running on test data: the files and
+the server's responses are made up.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant O as Owner's browser
+    participant A as FileDrop
+    participant R as Cloudflare R2
+    participant V as Visitor
+    O->>A: Ask to upload (name, type, size, expiry)
+    A-->>O: Upload URL, valid for 15 minutes
+    O->>R: Send the file
+    O->>A: Upload finished
+    A->>R: Check the stored size and type
+    A-->>O: File is ready to share
+    V->>A: Open the share link
+    A-->>V: Redirect to a download URL, valid for 5 minutes at most
+    V->>R: Download the file
+```
+
+![Upload page after a finished upload, showing the share link](docs/images/upload-ready.webp)
 
 ## What I built
 
-- **Direct-to-storage uploads.** The server signs a short-lived PUT URL, the
-  browser sends bytes to Cloudflare R2, and a file becomes downloadable only
-  after the server verifies the stored object's size and type.
-- **Share links treated as credentials.** 256-bit tokens stored as a SHA-256
-  lookup hash plus AES-256-GCM ciphertext, under a versioned keyring, so the
-  owner can recover a link and keys can rotate.
-- **Race-safe expiry.** Cleanup claims files under a lease with conditional
-  updates, so overlapping runs cannot finalize the same file twice, and a failed
-  storage delete is retried instead of lost.
-- **Fail-closed deploys.** A one-shot release gate validates production config
-  and applies migrations before the app container may start.
-- **Tested in layers.** 300+ unit tests, integration tests against real
-  PostgreSQL, Playwright end-to-end tests, and CI with secret scanning.
+- **Direct uploads, checked afterwards.** Files of up to 3 GB skip the app
+  server. A file can be downloaded only after the server has checked the size
+  and type of what was stored.
+- **Share links treated as passwords.** Each link holds a 256-bit random token.
+  The database keeps only a SHA-256 hash for lookup and an AES-256-GCM encrypted
+  copy, so the owner can get a link back and keys can be rotated.
+- **Safe cleanup.** Expired links stop working at once. A scheduled job then
+  deletes the files. It claims each file with a 15-minute lease, so overlapping
+  runs do not finish the same file twice, and failed deletes are retried.
+- **Deploys that stop on a bad config.** A release gate checks the production
+  settings and applies database migrations before the app may start.
+- **Tests at three levels.** 300+ unit tests, integration tests against real
+  PostgreSQL, and browser tests of the main flows.
+
+## Known limits
+
+- Each upload is a single request. If the connection drops, the upload has to
+  start over.
+- Download counts show how many downloads were authorized, not how many
+  finished.
+- There is one owner account. This is not a multi-user service.
+
+The reasons behind these choices are in 19 short
+[design decision records](docs/decisions).
 
 ## Stack
 
@@ -39,15 +77,14 @@ pnpm db:migrate:deploy
 pnpm dev
 ```
 
-Uploads also need an owner passphrase and a private R2 bucket; the
-[development guide](docs/development.md) walks through both.
+Uploads also need an owner passphrase, a share-link key and a private R2 bucket.
+The [development guide](docs/development.md) covers all three. To run it on your
+own server, see [the VPS guide](docs/deployment/vps-docker.md).
 
 ## Documentation
 
-- [Development guide](docs/development.md): setup, configuration, database and
-  quality commands
-- [Documentation index](docs/README.md): features, architecture, 19 design
-  decision records, deployment and operations
+- [Documentation index](docs/README.md): features, architecture, deployment and
+  operations
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) ·
   [Security policy](SECURITY.md)
 

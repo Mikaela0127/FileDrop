@@ -96,7 +96,7 @@ export const english = {
   "upload.copyFailed":
     "Could not access the clipboard. Copy the displayed URL manually.",
   "upload.tokenWarning":
-    "The token is shown only in this browser session. Treat the URL as a password: anyone who has it can download the file until it expires.",
+    "You can get this link again later from file activity. Treat the URL as a password: anyone who has it can download the file until it expires.",
   "expiry.3600": "1 hour",
   "expiry.21600": "6 hours",
   "expiry.86400": "1 day",
@@ -293,7 +293,7 @@ const zhCN: Record<TranslationKey, string> = {
   "upload.copied": "分享链接已复制，任何持有此链接的人都可以下载文件。",
   "upload.copyFailed": "无法访问剪贴板，请手动复制显示的链接。",
   "upload.tokenWarning":
-    "此令牌只显示在当前浏览器会话中。请将链接视为密码：任何持有者都可在过期前下载文件。",
+    "之后可在文件活动中再次获取此链接。请将链接视为密码：任何持有者都可在过期前下载文件。",
   "expiry.3600": "1 小时",
   "expiry.21600": "6 小时",
   "expiry.86400": "1 天",
@@ -477,7 +477,7 @@ const zhTW: Record<TranslationKey, string> = {
   "upload.copied": "分享連結已複製，任何持有此連結的人都可以下載檔案。",
   "upload.copyFailed": "無法存取剪貼簿，請手動複製顯示的連結。",
   "upload.tokenWarning":
-    "此權杖只顯示於目前瀏覽器工作階段。請將連結視為密碼：任何持有者都可在過期前下載檔案。",
+    "之後可在檔案活動中再次取得此連結。請將連結視為密碼：任何持有者都可在過期前下載檔案。",
   "expiry.3600": "1 小時",
   "expiry.21600": "6 小時",
   "expiry.86400": "1 天",
