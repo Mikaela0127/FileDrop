@@ -1,6 +1,6 @@
 # FileDrop
 
-> If you find this project useful, please give it a ⭐ on GitHub.
+[![Star this project](https://img.shields.io/badge/Star_this_project-f0b429?style=for-the-badge&logo=github&logoColor=1f2328)](https://github.com/Mikaela0127/FileDrop)
 
 Private file sharing with links that expire. Files go straight from the browser
 to object storage, so the app server never handles the file data.
