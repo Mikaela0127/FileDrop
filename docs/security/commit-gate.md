@@ -64,15 +64,18 @@ before publishing the repository.
 `pnpm-workspace.yaml` temporarily overrides three Prisma transitive
 dependencies:
 
-- `deepmerge-ts` 7.x to 8.0.0, the first release containing the
-  circular-reference denial of service fix;
-- `mysql2` below 3.23.1 to 3.23.1, the lowest release the audit gate accepts.
-  Earlier versions carry advisories rated high, including an
-  authentication-plugin downgrade that could disclose a MySQL password on a
-  non-TLS connection.
-- `fast-uri` 3.x below 3.1.8 to 3.1.8, which fixes all three URI parsing and
-  serialization advisories reported against 3.1.6. It arrives through the
-  Prisma CLI's `@prisma/dev` package, by way of `ajv`.
+- `mysql2` below 3.25.0 to 3.25.0, the first stable release that fixes an SQL
+  injection under the `NO_BACKSLASH_ESCAPES` SQL mode. Prisma 7.10.1 pins
+  3.24.4; earlier releases also carried an authentication-plugin downgrade that
+  could disclose a MySQL password on a non-TLS connection.
+- `effect` 3.x below 3.22.1 to 3.22.6, which fixes a regular-expression denial
+  of service in `Schema.TemplateLiteral`. Prisma's `@prisma/config` pins 3.20.0.
+- `fast-uri` 3.x below 3.1.9 to 3.1.9, which fixes the URI parsing and
+  serialization advisories reported against 3.1.6 and 3.1.8. It arrives through
+  the Prisma CLI's `@prisma/dev` package, by way of `ajv`.
+
+The earlier `deepmerge-ts` override was removed once Prisma 7.10.1 declared the
+patched 8.x release itself.
 
 FileDrop uses PostgreSQL rather than MySQL, but keeping a known-high vulnerable
 driver in Prisma's installed dependency graph would fail the repository's audit
@@ -80,22 +83,30 @@ gate. Remove each override once Prisma's resolved dependency graph stays patched
 without it. Prisma validation, client generation, migrations, integration tests,
 and the production build are required checks for these transitive overrides.
 
-It also overrides two transitive dependencies of the ESLint toolchain, which
-is a development dependency only:
+It also overrides transitive dependencies of the development toolchain only:
 
 - `brace-expansion` 1.x below 1.1.21 and 5.x below 5.0.12 to those releases,
   which fix the pattern expansion denial of service advisories;
 - `js-yaml` 4.x below 4.3.2 to 4.3.2, which fixes a merge-key CPU denial of
-  service.
+  service;
+- `vite` 8.x below 8.2.6 to 8.2.6, used by Vitest, which fixes the dev-server
+  advisories, including remote code execution when the dev server is exposed
+  to the network. Vitest runs Vite in-process; FileDrop never exposes a Vite
+  server to the network.
 
-Remove each of these once ESLint and `eslint-config-next` resolve a patched
-version on their own. Lint is the required check for these overrides.
+Remove each of these once ESLint, `eslint-config-next` and Vitest resolve a
+patched version on their own. Lint and the unit and integration tests are the
+required checks for these overrides.
+
+`minimatch` 10.x in the lint toolchain still carries two moderate advisories.
+They are below the audit gate's `high` threshold, and the fix needs minimatch
+11, a major version its dependents do not accept yet.
 
 pnpm does not check that a replacement satisfies the range its dependent
 declares: an override applies to any dependent whose declared range overlaps
-the selector. The `deepmerge-ts` and `mysql2` overrides deliberately replace
-exact versions that Prisma pins, so the Prisma checks above are what validate
-them. Every dependent of `fast-uri`, `brace-expansion` and `js-yaml` currently
+the selector. The `mysql2` and `effect` overrides deliberately replace exact
+versions that Prisma pins, so the Prisma checks above are what validate them.
+Every dependent of `fast-uri`, `brace-expansion`, `js-yaml` and `vite` currently
 declares a range its replacement satisfies; when a dependency update changes
 the lockfile, confirm that this still holds.
 
